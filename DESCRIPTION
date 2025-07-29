@@ -1,0 +1,31 @@
+Package: tidyconcepts
+Title: Concept Mapping with DiagrammeR and CmapTools Compatibility
+Version: 0.0.0.9000
+Authors@R: c(
+      person(
+        "Andrew", "Maffei"
+        , role = c("aut", "cre")
+        , comment = "DEB2 creator"
+        , email = "amaffei@thevisualconnection.com"
+      )
+    )
+Maintainer: Andrew Maffei <amaffei@thevisualconnection.com>
+Description: Facilitate creation, manipulation, visualization, and round-trip interoperability 
+    of concept maps using both DiagrammeR graphs and CmapTools .cxl files. Allows users to build 
+    concept maps programmatically in R, export them into valid .cxl format for CmapTools, import 
+    maps from CmapTools for further editing in R, and convert between tidy triple formats and 
+    graph structures seamlessly.
+License: MIT + file LICENSE
+Encoding: UTF-8
+RoxygenNote: 7.3.2
+Imports: 
+    xml2,
+    DiagrammeR
+Suggests:
+    testthat,
+    knitr,
+    rmarkdown
+URL: https://github.com/yourusername/tidyconcepts
+BugReports: https://github.com/yourusername/tidyconcepts/issues
+LazyData: true
+VignetteBuilder: knitr

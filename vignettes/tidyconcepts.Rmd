@@ -1,0 +1,44 @@
+---
+title: "Getting started with tidyconcepts"
+author: "Your Name"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with tidyconcepts}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+library(tidyconcepts)
+```
+
+## Introduction
+
+This vignette demonstrates how to create, visualize, and round‑trip concept maps using tidyconcepts, DiagrammeR, and CmapTools .cxl.
+
+## Create a concept map
+
+```{r}
+graph <- new_concept_map(title = "Observer Example") %>%
+  add_proposition("Observer", "records", "Process") %>%
+  add_proposition("Process", "undergoes", "Transformation")
+render_map(graph)
+```
+
+## Export to cxl
+
+```{r}
+export_cxl(graph, file = "observer_example.cxl")
+```
+
+## Open and edit with cmaptools
+
+## Import from cxl
+
+```{r}
+system.file("extdata", "known_good_cxl.cxl", package = "tidyconcepts")
+graph2 <- import_cxl("observer_example.cxl")
+render_map(graph2)
+```
+

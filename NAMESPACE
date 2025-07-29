@@ -1,0 +1,21 @@
+# Automatically generated NAMESPACE for tidyconcepts
+
+# Exported functions
+export(new_concept_map)
+export(add_concept)
+export(add_linking_phrase)
+export(add_proposition)
+export(render_map)
+export(import_cxl)
+export(export_cxl)
+export(as_concept_tibble)
+export(from_concept_tibble)
+export(validate_map)
+
+# Imports from packages
+import(xml2)
+importFrom(DiagrammeR, create_graph, add_node, add_edge, render_graph)
+importFrom(tibble, tibble)
+
+# Register S3 methods (if needed)
+# S3method(print, concept_map)
