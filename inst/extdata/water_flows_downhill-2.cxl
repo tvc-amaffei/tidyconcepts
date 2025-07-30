@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cmap xmlns:dcterms="http://purl.org/dc/terms/" xmlns="http://cmap.ihmc.us/xml/cmap/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:vcard="http://www.w3.org/2001/vcard-rdf/3.0#">
+    <res-meta>
+        <dc:title>water_flows_downhill-2.cxl</dc:title>
+        <dc:creator>
+            <vcard:FN>Andrew Maffei</vcard:FN>
+            <vcard:EMAIL>amaffei@thevisualconnection.com</vcard:EMAIL>
+            <vcard:ORG>
+                <vcard:Orgname>The Visual Connection</vcard:Orgname>
+            </vcard:ORG>
+        </dc:creator>
+        <dc:contributor>
+            <vcard:FN>Andrew Maffei</vcard:FN>
+            <vcard:EMAIL>amaffei@thevisualconnection.com</vcard:EMAIL>
+            <vcard:ORG>
+                <vcard:Orgname>The Visual Connection</vcard:Orgname>
+            </vcard:ORG>
+        </dc:contributor>
+        <dcterms:rightsHolder>
+            <vcard:FN>Andrew Maffei</vcard:FN>
+            <vcard:EMAIL>amaffei@thevisualconnection.com</vcard:EMAIL>
+            <vcard:ORG>
+                <vcard:Orgname>The Visual Connection</vcard:Orgname>
+            </vcard:ORG>
+        </dcterms:rightsHolder>
+        <dcterms:created>2025-07-30T12:36:15-04:00</dcterms:created>
+        <dcterms:modified>2025-07-30T12:38:46-04:00</dcterms:modified>
+        <dc:language>en</dc:language>
+        <dc:format>x-cmap/x-storable</dc:format>
+        <dc:publisher>FIHMC CmapTools 6.04</dc:publisher>
+        <dc:extent>3472 bytes</dc:extent>
+        <dc:source>cmap:1YY4ZDF0Q-1J8P4T6-1:21R6G1H4J-1N9G0ZY-DJ:21R6G66BW-6W0RG2-4755</dc:source>
+    </res-meta>
+    <map width="223" height="227">
+        <concept-list>
+            <concept id="3" label="Direction"/>
+            <concept id="2" label="Downhill"/>
+            <concept id="1" label="Water"/>
+        </concept-list>
+        <linking-phrase-list>
+            <linking-phrase id="1001" label="IsA"/>
+            <linking-phrase id="1000" label="Flows"/>
+        </linking-phrase-list>
+        <connection-list>
+            <connection id="21R6G66B6-1NMM8DD-4748" from-id="2" to-id="1001"/>
+            <connection id="21R6G66B6-21C4SRN-4749" from-id="1001" to-id="3"/>
+            <connection id="21R6G66B6-RV3542-4746" from-id="1" to-id="1000"/>
+            <connection id="21R6G66B6-159QJH4-4747" from-id="1000" to-id="2"/>
+        </connection-list>
+        <concept-appearance-list>
+            <concept-appearance id="3" x="34" y="230" width="70" height="25"/>
+            <concept-appearance id="2" x="186" y="130" width="67" height="25"/>
+            <concept-appearance id="1" x="34" y="30" width="52" height="25"/>
+        </concept-appearance-list>
+        <linking-phrase-appearance-list>
+            <linking-phrase-appearance id="1001" x="34" y="180" width="22" height="11"/>
+            <linking-phrase-appearance id="1000" x="34" y="80" width="36" height="11"/>
+        </linking-phrase-appearance-list>
+        <connection-appearance-list>
+            <connection-appearance id="21R6G66B6-1NMM8DD-4748" from-pos="center" to-pos="center" type="straight"/>
+            <connection-appearance id="21R6G66B6-21C4SRN-4749" from-pos="center" to-pos="center" type="straight"/>
+            <connection-appearance id="21R6G66B6-RV3542-4746" from-pos="center" to-pos="center" type="straight"/>
+            <connection-appearance id="21R6G66B6-159QJH4-4747" from-pos="center" to-pos="center" type="straight"/>
+        </connection-appearance-list>
+        <style-sheet-list>
+            <style-sheet id="_Default_">
+                <map-style background-color="255,255,255,0"/>
+                <concept-style font-name="Verdana" font-size="12" font-style="plain" font-color="0,0,0,255" text-margin="4" background-color="237,244,246,255" background-image-style="full" border-color="0,0,0,255" border-style="solid" border-thickness="1"
+                    border-shape="rounded-rectangle" border-shape-rrarc="15.0" text-alignment="center" shadow-color="none" min-width="-1" min-height="-1" max-width="-1.0"/>
+                <linking-phrase-style font-name="Verdana" font-size="12" font-style="plain" font-color="0,0,0,255" text-margin="1" background-color="0,0,255,0" background-image-style="full" border-color="0,0,0,0" border-style="solid" border-thickness="1"
+                    border-shape="rectangle" border-shape-rrarc="15.0" text-alignment="center" shadow-color="none"/>
+                <connection-style color="0,0,0,255" style="solid" thickness="1" type="straight" arrowhead="if-to-concept-and-slopes-up"/>
+                <resource-style font-name="SanSerif" font-size="12" font-style="plain" font-color="0,0,0,255" background-color="192,192,192,255"/>
+            </style-sheet>
+        </style-sheet-list>
+        <extra-graphical-properties-list>
+            <properties-list id="21R6G66BW-6W0RG2-4755">
+                <property key="StyleSheetGroup_0" value="//*@!#$%%^&amp;*()() No Grouped StyleSheets @"/>
+            </properties-list>
+        </extra-graphical-properties-list>
+    </map>
+</cmap>

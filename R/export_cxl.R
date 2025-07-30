@@ -1,57 +1,79 @@
-#' Export a DiagrammeR graph to CXL format for CmapTools
+#' Export a DiagrammeR graph into a CXL template file
 #'
-#' Converts a DiagrammeR graph to a CXL-format XML string and writes it to a file.
+#' This version reads a template .cxl file and injects concept map data into it.
 #'
 #' @param graph A DiagrammeR graph object.
-#' @param file Path to write the resulting `.cxl` file.
+#' @param file Output path for the new .cxl file.
+#' @param template Path to a valid .cxl template file (with empty concept/link lists).
 #'
-#' @return A string containing the XML content of the `.cxl` file.
+#' @return A string containing the resulting CXL XML.
 #' @export
 #'
 #' @examples
+#' # Create a simple concept map using helper functions
 #' g <- new_concept_map()
-#' g <- add_linking_phrase(g, "Water", "Downhill", "Flows")
-#' xml_string <- export_cxl(g, "~/Downloads/water_flows_downhill.cxl")
+#' g <- add_proposition(g, "Water", "Flows", "Downhill")
+#' g <- add_proposition(g, "Downhill", "IsA", "Direction")
+#'
+#' # Export it to a valid CmapTools-compatible .cxl file
+#' xml_string <- export_cxl(
+#'   graph = g,
+#'   file = "~/Downloads/test_cxl.cxl"
+#' )
+#'
+#' # View or inspect the CXL content
 #' cat(xml_string)
-export_cxl <- function(graph, file) {
-  library(xml2)
-  library(dplyr)
+#'
+#' @importFrom xml2 xml_find_first xml_ns xml_children write_xml xml_remove read_xml xml_add_child xml_set_attr
+#' @importFrom dplyr filter pull
+#' @importFrom DiagrammeR get_node_df get_edge_df
+#' @importFrom purrr walk2
+export_cxl <- function(graph, file, template = system.file("extdata/base_template.cxl", package = "tidyconcepts")) {
 
-  # Extract nodes and edges
-  nodes <- get_node_df(graph)
-  edges <- get_edge_df(graph)
+  doc <- xml2::read_xml(template)
+  ns <- xml2::xml_ns(doc)
 
-  # Set up XML namespaces
-  ns <- c(cmap = "http://cmap.ihmc.us/xml/cmap/")
-  root <- xml_new_root("cmap", .namespace = ns["cmap"])
-
-  concept_list       <- xml_add_child(root, "concept-list")
-  phrase_list        <- xml_add_child(root, "linking-phrase-list")
-  connection_list    <- xml_add_child(root, "connection-list")
-
-  # Add <concept> nodes
-  purrr::walk2(nodes$id, nodes$label, ~{
-    xml_add_child(concept_list, "concept", id = as.character(.x), label = .y)
-  })
-
-  # Add <linking-phrase> and <connection>
-  next_phrase_id <- 1000
-  for (i in seq_len(nrow(edges))) {
-    from_id <- edges$from[i]
-    to_id   <- edges$to[i]
-    label   <- edges$label[i]
-    phrase_id <- next_phrase_id
-    next_phrase_id <- next_phrase_id + 1
-
-    xml_add_child(phrase_list, "linking-phrase", id = as.character(phrase_id), label = label)
-
-    xml_add_child(connection_list, "connection", `from-id` = as.character(from_id), `to-id` = as.character(phrase_id))
-    xml_add_child(connection_list, "connection", `from-id` = as.character(phrase_id), `to-id` = as.character(to_id))
+  # Rebind default namespace (if present) to prefix 'd1' if needed
+  if (!"d1" %in% names(ns) && "" %in% names(ns)) {
+    ns["d1"] <- ns[[""]]
   }
 
-  # Write to file and return string
-  xml_str <- as.character(xml2::as_xml_document(root))
-  xml2::write_xml(xml2::as_xml_document(root), file = file, options = "format")
+  # Locate map sections using the known prefix 'd1'
+  concept_list <- xml2::xml_find_first(doc, ".//d1:concept-list", ns = ns)
+  phrase_list  <- xml2::xml_find_first(doc, ".//d1:linking-phrase-list", ns = ns)
+  conn_list    <- xml2::xml_find_first(doc, ".//d1:connection-list", ns = ns)
 
-  return(xml_str)
+  if (any(sapply(list(concept_list, phrase_list, conn_list), is.null))) {
+    stop("One or more required sections were not found in the template. Check for <concept-list>, <linking-phrase-list>, and <connection-list>.")
+  }
+
+  # Clear any existing entries
+  xml2::xml_remove(xml2::xml_children(concept_list))
+  xml2::xml_remove(xml2::xml_children(phrase_list))
+  xml2::xml_remove(xml2::xml_children(conn_list))
+
+  nodes <- DiagrammeR::get_node_df(graph)
+  edges <- DiagrammeR::get_edge_df(graph)
+
+  # Add <concept> nodes using qualified name (d1:concept)
+  walk2(nodes$id, nodes$label, ~{
+    xml2::xml_add_child(concept_list, "concept", id = as.character(.x), label = .y)
+  })
+
+  # Add <linking-phrase> and <connection> edges
+  next_pid <- 1000
+  for (i in seq_len(nrow(edges))) {
+    from <- edges$from[i]
+    to   <- edges$to[i]
+    label <- edges$label[i]
+    pid <- next_pid
+    next_pid <- next_pid + 1
+
+    xml2::xml_add_child(phrase_list, "linking-phrase", id = as.character(pid), label = label)
+    xml2::xml_add_child(conn_list, "connection", `from-id` = as.character(from), `to-id` = as.character(pid))
+    xml2::xml_add_child(conn_list, "connection", `from-id` = as.character(pid), `to-id` = as.character(to))
+  }
+
+  xml2::write_xml(doc, file, options = "format")
+  as.character(doc)
 }

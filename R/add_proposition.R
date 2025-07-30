@@ -12,38 +12,39 @@
 #'
 #' @examples
 #' library(DiagrammeR)
+#' library(dplyr)
 #'
-#' # Create an empty graph
 #' g <- new_concept_map()
-#' g <- add_linking_phrase(g, "Water", "Downhill", "Flows")
-#' g <- add_linking_phrase(g, "Water", "Wet", "Is")
-#' g <- add_linking_phrase(g, "Downhill", "Direction", "Isa")
-#' #'
-#' # Render the graph
+#' g <- add_proposition(g, "Water", "Flows", "Downhill")
+#' g <- add_proposition(g, "Water", "Is", "Wet")
+#' g <- add_proposition(g, "Downhill", "Isa", "Direction")
 #' render_graph(g)
 #'
 #' @export
-add_linking_phrase <- function(graph, from_node, to_node, linking_phrase) {
+#' @importFrom dplyr filter pull
+#' @importFrom DiagrammeR add_node add_edge get_node_df edge_aes
+#'
+add_proposition <- function(graph, from_node, linking_phrase, to_node) {
   nodes <- get_node_df(graph)
 
   # Add from_node if missing
   if (!(from_node %in% nodes$label)) {
-    graph <- graph %>% add_node(label = from_node)
+    graph <- graph |> add_node(label = from_node)
     nodes <- get_node_df(graph)
   }
 
   # Add to_node if missing
   if (!(to_node %in% nodes$label)) {
-    graph <- graph %>% add_node(label = to_node)
+    graph <- graph |> add_node(label = to_node)
     nodes <- get_node_df(graph)
   }
 
   # Get node IDs
-  from_id <- nodes %>% filter(label == from_node) %>% pull(id)
-  to_id   <- nodes %>% filter(label == to_node) %>% pull(id)
+  from_id <- nodes |> filter(label == from_node) |> pull(id)
+  to_id   <- nodes |> filter(label == to_node) |> pull(id)
 
   # Add edge with label
-  graph <- graph %>%
+  graph <- graph |>
     add_edge(
       from = from_id,
       to = to_id,
