@@ -11,7 +11,7 @@
 #'
 #' @examples
 #' # Create a simple concept map using helper functions
-#' g <- new_concept_map()
+#' g <- create_conceptmap()
 #' g <- add_proposition(g, "Water", "Flows", "Downhill")
 #' g <- add_proposition(g, "Downhill", "IsA", "Direction")
 #'
@@ -28,52 +28,72 @@
 #' @importFrom dplyr filter pull
 #' @importFrom DiagrammeR get_node_df get_edge_df
 #' @importFrom purrr walk2
+#' @importFrom rlang %||%
+#' @importFrom tidyconcepts get_cxl_id_by_d_id
 export_cxl <- function(graph, file, template = system.file("extdata/base_template.cxl", package = "tidyconcepts")) {
+  doc <- read_xml(template)
+  ns <- xml_ns(doc)
 
-  doc <- xml2::read_xml(template)
-  ns <- xml2::xml_ns(doc)
+  g_nodes <- get_node_df(graph)
+  g_edges <- get_edge_df(graph)
 
-  # Rebind default namespace (if present) to prefix 'd1' if needed
+  # Extract Dublin Core metadata
+  dc_title    <- attr(graph, "dc_title")    %||% "Untitled"
+  dc_language <- attr(graph, "dc_language") %||% "en"
+  dc_format   <- attr(graph, "dc_format")   %||% "text/xml"
+
+  # Update metadata section
+  metadata_node <- xml_find_first(doc, ".//d1:metadata", ns)
+  if (!is.null(metadata_node)) {
+    update_or_create_child <- function(parent, ns_prefix, tag, value) {
+      existing <- xml_find_first(parent, paste0(ns_prefix, ":", tag), ns)
+      if (!is.na(existing)) {
+        xml_text(existing) <- value
+      } else {
+        xml_add_child(parent, paste0(ns_prefix, ":", tag), value)
+      }
+    }
+    update_or_create_child(metadata_node, "dc", "title", dc_title)
+    update_or_create_child(metadata_node, "dc", "language", dc_language)
+    update_or_create_child(metadata_node, "dc", "format", dc_format)
+  }
+
   if (!"d1" %in% names(ns) && "" %in% names(ns)) {
     ns["d1"] <- ns[[""]]
   }
 
-  # Locate map sections using the known prefix 'd1'
-  concept_list <- xml2::xml_find_first(doc, ".//d1:concept-list", ns = ns)
-  phrase_list  <- xml2::xml_find_first(doc, ".//d1:linking-phrase-list", ns = ns)
-  conn_list    <- xml2::xml_find_first(doc, ".//d1:connection-list", ns = ns)
+  concept_list <- xml_find_first(doc, ".//d1:concept-list", ns)
+  phrase_list  <- xml_find_first(doc, ".//d1:linking-phrase-list", ns)
+  conn_list    <- xml_find_first(doc, ".//d1:connection-list", ns)
 
   if (any(sapply(list(concept_list, phrase_list, conn_list), is.null))) {
-    stop("One or more required sections were not found in the template. Check for <concept-list>, <linking-phrase-list>, and <connection-list>.")
+    stop("Missing required sections in the CXL template.")
   }
 
-  # Clear any existing entries
-  xml2::xml_remove(xml2::xml_children(concept_list))
-  xml2::xml_remove(xml2::xml_children(phrase_list))
-  xml2::xml_remove(xml2::xml_children(conn_list))
+  xml_remove(xml_children(concept_list))
+  xml_remove(xml_children(phrase_list))
+  xml_remove(xml_children(conn_list))
 
-  nodes <- DiagrammeR::get_node_df(graph)
-  edges <- DiagrammeR::get_edge_df(graph)
+  for (i in seq_len(nrow(g_nodes))) {
+    row <- g_nodes[i, ]
+    cxl_id <- get_cxl_id_by_d_id(graph, row$id)$cxl_id
+    type <- row$type
+    label <- row$label
 
-  # Add <concept> nodes using qualified name (d1:concept)
-  walk2(nodes$id, nodes$label, ~{
-    xml2::xml_add_child(concept_list, "concept", id = as.character(.x), label = .y)
-  })
-
-  # Add <linking-phrase> and <connection> edges
-  next_pid <- 1000
-  for (i in seq_len(nrow(edges))) {
-    from <- edges$from[i]
-    to   <- edges$to[i]
-    label <- edges$label[i]
-    pid <- next_pid
-    next_pid <- next_pid + 1
-
-    xml2::xml_add_child(phrase_list, "linking-phrase", id = as.character(pid), label = label)
-    xml2::xml_add_child(conn_list, "connection", `from-id` = as.character(from), `to-id` = as.character(pid))
-    xml2::xml_add_child(conn_list, "connection", `from-id` = as.character(pid), `to-id` = as.character(to))
+    if (type == "concept") {
+      xml_add_child(concept_list, "concept", id = cxl_id, label = label)
+    } else if (type == "linkphrase") {
+      xml_add_child(phrase_list, "linking-phrase", id = cxl_id, label = label)
+    }
   }
 
-  xml2::write_xml(doc, file, options = "format")
+  for (i in seq_len(nrow(g_edges))) {
+    row <- g_edges[i, ]
+    from_cxl <- get_cxl_id_by_d_id(graph, row$from)$cxl_id
+    to_cxl   <- get_cxl_id_by_d_id(graph, row$to)$cxl_id
+    xml_add_child(conn_list, "connection", `from-id` = from_cxl, `to-id` = to_cxl)
+  }
+
+  write_xml(doc, file, options = "format")
   as.character(doc)
 }

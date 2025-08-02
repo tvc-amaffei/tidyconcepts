@@ -1,4 +1,42 @@
-.Rproj.user
+# History and session data
 .Rhistory
 .RData
 .Ruserdata
+.Rproj.user/
+
+# RStudio files
+*.Rproj
+
+# Quarto/Knitr/Markdown cache
+*_cache/
+cache/
+.knit.md
+*.utf8.md
+
+# Output directories and artifacts
+.Rcheck/
+.Rbuildignore
+*.tar.gz
+*.pdf
+man/*.Rd
+
+# Vignettes
+vignettes/*.html
+vignettes/*.docx
+vignettes/*.pdf
+
+# CmapTools & concept map exports
+*.cxl
+*.cmap
+*.jpg
+*.png
+*.svg
+
+# OS-specific
+.DS_Store
+Thumbs.db
+
+# Python virtual environments (if reticulate is used)
+__pycache__/
+*.py[cod]
+venv/

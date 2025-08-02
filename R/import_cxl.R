@@ -1,99 +1,57 @@
-#' Import a CmapTools .cxl file into a DiagrammeR graph
+#' Import a CXL File as a DiagrammeR Graph
 #'
-#' Parses a CmapTools .cxl file and reconstructs the concept map as a DiagrammeR graph.
-#' Concept nodes and linking-phrase nodes are added; linking-phrases are rendered
-#' without boxes via `shape = "plaintext"`. Edges are constructed from each pair of
-#' <connection> elements that wrap a linking phrase.
+#' Reads a CmapTools `.cxl` file and reconstructs the concept map as a DiagrammeR graph.
+#' Linking phrases are imported as intermediate nodes (with plaintext style), and connected
+#' with two directed edges. Optionally, visual styles (shape, fillcolor, x/y coords) are applied.
 #'
-#' @param file Path to a `.cxl` file exported from CmapTools.
+#' @param path Path to the `.cxl` file to import.
+#' @param apply_styles Whether to apply styling from appearance lists. Defaults to TRUE.
 #'
-#' @return A DiagrammeR graph object.
+#' @return A DiagrammeR graph representing the concept map.
 #' @export
 #'
-#' @importFrom xml2 read_xml xml_find_all xml_attr xml_ns
-#' @importFrom DiagrammeR create_graph add_node add_edge get_node_df node_aes
 #' @examples
-#' g <- import_cxl("inst/extdata/water_flows_downhill.cxl")
-#' DiagrammeR::render_graph(g)
-import_cxl <- function(file) {
-  doc <- xml2::read_xml(file)
+#' g <- import_cxl("inst/extdata/water_flows_downhill.cxl", apply_styles = FALSE)
+#' render_graph(g)
+#' g <- import_cxl("~/Downloads/water_flows_downhill-3.cxl", apply_styles = FALSE)
+#' render_graph(g)
+#'
+#' @importFrom xml2 read_xml xml_ns xml_find_all xml_attr
+#' @importFrom DiagrammeR create_graph
+#' @importFrom dplyr %>%
+import_cxl <- function(path, apply_styles = TRUE) {
+  doc <- xml2::read_xml(path)
   ns <- xml2::xml_ns(doc)
 
-  # Extract concept elements
-  concept_nodes <- xml2::xml_find_all(doc, ".//d1:concept", ns = ns)
-  concepts <- data.frame(
-    cxl_id = xml2::xml_attr(concept_nodes, "id"),
-    label = xml2::xml_attr(concept_nodes, "label"),
-    stringsAsFactors = FALSE
-  )
+  g <- DiagrammeR::create_graph(directed = TRUE)
 
-  # Extract linking phrases
-  link_nodes <- xml2::xml_find_all(doc, ".//d1:linking-phrase", ns = ns)
-  links <- data.frame(
-    pid = xml2::xml_attr(link_nodes, "id"),
-    label = xml2::xml_attr(link_nodes, "label"),
-    stringsAsFactors = FALSE
-  )
-
-  # Extract connection edges
-  conn_nodes <- xml2::xml_find_all(doc, ".//d1:connection", ns = ns)
-  conns <- data.frame(
-    from = xml2::xml_attr(conn_nodes, "from-id"),
-    to   = xml2::xml_attr(conn_nodes, "to-id"),
-    stringsAsFactors = FALSE
-  )
-
-  # Create the graph
-  g <- DiagrammeR::create_graph()
-
-  # Add concept nodes (default appearance)
-  for (i in seq_len(nrow(concepts))) {
-    g <- DiagrammeR::add_node(g, label = concepts$label[i])
+  # --- Extract Concepts ---
+  concept_nodes <- xml2::xml_find_all(doc, ".//d1:concept", ns)
+  for (node in concept_nodes) {
+    label <- xml2::xml_attr(node, "label")
+    cxl_id <- xml2::xml_attr(node, "id")
+    g <- add_concept(g, label = label, cxl_id = cxl_id)
   }
 
-  # Capture concept node ID mappings
-  concept_map <- data.frame(
-    cxl_id = concepts$cxl_id,
-    internal_id = DiagrammeR::get_node_df(g)$id,
-    stringsAsFactors = FALSE
-  )
-
-  # Add linking phrase nodes (plaintext = no box)
-  for (i in seq_len(nrow(links))) {
-    g <- DiagrammeR::add_node(
-      g,
-      label = links$label[i],
-      node_aes = DiagrammeR::node_aes(
-        shape = "plaintext",
-        style = "solid",
-        fillcolor = "white"
-      )
-    )
+  # --- Extract Linking Phrases ---
+  phrase_nodes <- xml2::xml_find_all(doc, ".//d1:linking-phrase", ns)
+  for (node in phrase_nodes) {
+    label <- xml2::xml_attr(node, "label")
+    cxl_id <- xml2::xml_attr(node, "id")
+    g <- add_linkphrase(g, label = label, cxl_id = cxl_id)
   }
 
-  # Capture linking phrase node ID mappings
-  n_concept <- nrow(concepts)
-  link_map <- data.frame(
-    cxl_id = links$pid,
-    internal_id = DiagrammeR::get_node_df(g)$id[(n_concept + 1):(n_concept + nrow(links))],
-    stringsAsFactors = FALSE
-  )
+  # --- Extract Connections ---
+  conn_nodes <- xml2::xml_find_all(doc, ".//d1:connection", ns)
+  for (node in conn_nodes) {
+    from_cxl_id <- xml2::xml_attr(node, "from-id")
+    to_cxl_id <- xml2::xml_attr(node, "to-id")
+    g <- add_connection(g, from_cxl_id = from_cxl_id, to_cxl_id = to_cxl_id)
+  }
 
-  # Reconstruct edges from connections: concept → linking phrase → concept
-  for (i in seq_len(nrow(links))) {
-    pid <- links$pid[i]
-
-    from_row <- conns[conns$to == pid, ]
-    to_row   <- conns[conns$from == pid, ]
-
-    if (nrow(from_row) == 1 && nrow(to_row) == 1) {
-      from_id <- concept_map$internal_id[concept_map$cxl_id == from_row$from]
-      link_id <- link_map$internal_id[link_map$cxl_id == pid]
-      to_id   <- concept_map$internal_id[concept_map$cxl_id == to_row$to]
-
-      g <- DiagrammeR::add_edge(g, from = from_id, to = link_id)
-      g <- DiagrammeR::add_edge(g, from = link_id, to = to_id)
-    }
+  # --- Optional Style Application ---
+  if (apply_styles) {
+    g <- apply_cxl_styles(g, doc)
   }
 
   return(g)

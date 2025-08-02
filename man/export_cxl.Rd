@@ -25,13 +25,14 @@ This version reads a template .cxl file and injects concept map data into it.
 }
 \examples{
 # Create a simple concept map using helper functions
-g <- new_concept_map()
+g <- create_conceptmap()
 g <- add_proposition(g, "Water", "Flows", "Downhill")
+g <- add_proposition(g, "Downhill", "IsA", "Direction")
 
 # Export it to a valid CmapTools-compatible .cxl file
 xml_string <- export_cxl(
   graph = g,
-  file = tempfile(fileext = ".cxl")
+  file = "~/Downloads/test_cxl.cxl"
 )
 
 # View or inspect the CXL content

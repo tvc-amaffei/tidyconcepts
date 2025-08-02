@@ -2,34 +2,32 @@
 % Please edit documentation in R/add_proposition.R
 \name{add_proposition}
 \alias{add_proposition}
-\title{Add or connect nodes with a labeled edge}
+\title{Add a Proposition to a Concept Map}
 \usage{
-add_proposition(graph, from_node, linking_phrase, to_node)
+add_proposition(graph, from, linkphrase, to, reuse = TRUE)
 }
 \arguments{
-\item{graph}{A DiagrammeR graph object created with `create_graph()`.}
+\item{graph}{A DiagrammeR graph object.}
 
-\item{from_node}{A character string. The label of the node the edge starts from.}
+\item{from}{Label of the source concept.}
 
-\item{linking_phrase}{A character string used as the label for the directed edge.}
+\item{linkphrase}{Label of the linking phrase.}
 
-\item{to_node}{A character string. The label of the node the edge points to.}
+\item{to}{Label of the target concept.}
+
+\item{reuse}{Logical; whether to reuse nodes with matching labels if they already exist.}
 }
 \value{
-A DiagrammeR graph object with the nodes and labeled edge added.
+An updated DiagrammeR graph with the proposition added.
 }
 \description{
-Adds two nodes (if they do not already exist) to a DiagrammeR graph and
-connects them with a directed edge labeled with the given linking phrase.
+Adds a proposition consisting of a source concept, a linking phrase, and a target concept.
+Concepts and linking phrases will be added if they do not already exist. Each proposition
+is represented as two connections: concept → linking phrase → concept.
 }
 \examples{
-library(DiagrammeR)
-library(dplyr)
-
-g <- new_concept_map()
-g <- add_proposition(g, "Water", "Flows", "Downhill")
-g <- add_proposition(g, "Water", "Is", "Wet")
-g <- add_proposition(g, "Downhill", "Isa", "Direction")
+g <- create_conceptmap()
+g <- add_proposition(g, "Observer", "records", "Process")
 render_graph(g)
 
 }

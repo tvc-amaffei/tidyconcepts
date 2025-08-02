@@ -24,7 +24,7 @@ devtools::install_github("tvc-amaffei/tidyconcepts")
 
 | **Function** | **Description** |
 |------------------------------------|------------------------------------|
-| new_concept_map() | Create a fresh DiagrammeR::graph object for concept maps |
+| create_conceptmap() | Create a fresh DiagrammeR::graph object for concept maps |
 | add_concept() | Add nodes representing semantic labels |
 | add_proposition() | Add a full triple with two connections |
 | import_cxl() / export_cxl() | Read/write CmapTools .cxl files to/from DiagrammeR graphs |

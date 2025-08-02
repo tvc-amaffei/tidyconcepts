@@ -21,8 +21,15 @@ This vignette demonstrates how to create, visualize, and round‑trip concept ma
 ## Create a concept map
 
 ```{r}
-graph <- tidyconcepts::new_concept_map(title = "Observer Example")
-graph <- tidyconcepts::add_proposition(graph, "Observer", "records", "Process")
-graph <- tidyconcepts::add_proposition(graph, "Process", "undergoes", "Transformation")
-#render_graph(graph)
+graph <- create_conceptmap(title = "Observer Example")
+
+graph <- add_propositions_from_triples(
+  graph,
+  triples = tibble::tibble(
+    from = c("Observer", "Process"),
+    linkphrase = c("records", "undergoes"),
+    to = c("Process", "Transformation")
+  )
+)
+render_graph(graph)
 ```

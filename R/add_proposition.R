@@ -1,55 +1,40 @@
-#' Add or connect nodes with a labeled edge
+#' Add a Proposition to a Concept Map
 #'
-#' Adds two nodes (if they do not already exist) to a DiagrammeR graph and
-#' connects them with a directed edge labeled with the given linking phrase.
+#' Adds a proposition consisting of a source concept, a linking phrase, and a target concept.
+#' Concepts and linking phrases will be added if they do not already exist. Each proposition
+#' is represented as two connections: concept → linking phrase → concept.
 #'
-#' @param graph A DiagrammeR graph object created with `create_graph()`.
-#' @param from_node A character string. The label of the node the edge starts from.
-#' @param to_node A character string. The label of the node the edge points to.
-#' @param linking_phrase A character string used as the label for the directed edge.
+#' @param graph A DiagrammeR graph object.
+#' @param from Label of the source concept.
+#' @param linkphrase Label of the linking phrase.
+#' @param to Label of the target concept.
+#' @param reuse Logical; whether to reuse nodes with matching labels if they already exist.
 #'
-#' @return A DiagrammeR graph object with the nodes and labeled edge added.
+#' @return An updated DiagrammeR graph with the proposition added.
+#' @export
 #'
 #' @examples
-#' library(DiagrammeR)
-#' library(dplyr)
-#'
-#' g <- new_concept_map()
-#' g <- add_proposition(g, "Water", "Flows", "Downhill")
-#' g <- add_proposition(g, "Water", "Is", "Wet")
-#' g <- add_proposition(g, "Downhill", "Isa", "Direction")
+#' g <- create_conceptmap()
+#' g <- add_proposition(g, "Observer", "records", "Process")
 #' render_graph(g)
 #'
-#' @export
-#' @importFrom dplyr filter pull
-#' @importFrom DiagrammeR add_node add_edge get_node_df edge_aes
-#'
-add_proposition <- function(graph, from_node, linking_phrase, to_node) {
-  nodes <- get_node_df(graph)
+#' @importFrom DiagrammeR add_edge
+#' @importFrom tibble tibble
+add_proposition <- function(graph, from, linkphrase, to, reuse = TRUE) {
+  res_from <- get_or_add_node_by_label(graph, label = from, type = "concept", reuse = reuse)
+  graph    <- res_from$graph
+  from_id  <- res_from$cxl_id
 
-  # Add from_node if missing
-  if (!(from_node %in% nodes$label)) {
-    graph <- graph |> add_node(label = from_node)
-    nodes <- get_node_df(graph)
-  }
+  res_to <- get_or_add_node_by_label(graph, label = to, type = "concept", reuse = reuse)
+  graph  <- res_to$graph
+  to_id  <- res_to$cxl_id
 
-  # Add to_node if missing
-  if (!(to_node %in% nodes$label)) {
-    graph <- graph |> add_node(label = to_node)
-    nodes <- get_node_df(graph)
-  }
+  res_link <- get_or_add_node_by_label(graph, label = linkphrase, type = "linkphrase", reuse = reuse)
+  graph    <- res_link$graph
+  link_id  <- res_link$cxl_id
 
-  # Get node IDs
-  from_id <- nodes |> filter(label == from_node) |> pull(id)
-  to_id   <- nodes |> filter(label == to_node) |> pull(id)
-
-  # Add edge with label
-  graph <- graph |>
-    add_edge(
-      from = from_id,
-      to = to_id,
-      edge_aes = edge_aes(label = linking_phrase)
-    )
+  graph <- add_connection(graph, from_cxl_id = from_id, to_cxl_id = link_id)
+  graph <- add_connection(graph, from_cxl_id = link_id, to_cxl_id = to_id)
 
   return(graph)
 }
