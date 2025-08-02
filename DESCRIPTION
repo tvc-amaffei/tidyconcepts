@@ -22,7 +22,9 @@ Imports:
     xml2,
     DiagrammeR,
     dplyr,
-    purrr
+    purrr,
+    tibble,
+    rlang
 Suggests:
     testthat,
     knitr,

@@ -1,6 +1,6 @@
 ---
 title: "Getting started with tidyconcepts"
-author: "Your Name"
+author: "Relations Foundation"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteIndexEntry{Getting started with tidyconcepts}
@@ -12,13 +12,14 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 library(tidyconcepts)
 library(DiagrammeR)
+library(tibble)
 ```
 
 ## Introduction
 
-This vignette demonstrates how to create, visualize, and round‑trip concept maps using tidyconcepts, DiagrammeR, and CmapTools .cxl.
+This vignette demonstrates how to create, visualize, and round‑trip concept maps using tidyconcepts, DiagrammeR, and CmapTools `.cxl` files.
 
-## Create a concept map
+## Create a concept map with propositions
 
 ```{r}
 graph <- create_conceptmap(title = "Observer Example")
@@ -29,7 +30,9 @@ graph <- add_propositions_from_triples(
     from = c("Observer", "Process"),
     linkphrase = c("records", "undergoes"),
     to = c("Process", "Transformation")
-  )
+  ),
+  reuse = TRUE
 )
+
 render_graph(graph)
 ```

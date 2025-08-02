@@ -1,4 +1,4 @@
-#' Add a Connection Between Two Nodes
+#' Add a Connection Between Two Nodes (CXL ID Based)
 #'
 #' Adds an edge to a DiagrammeR graph using CXL-style node IDs.
 #'
@@ -13,26 +13,33 @@
 #'
 #' @examples
 #' g <- create_conceptmap()
-#' g <- add_concept(g, "A")
-#' g <- add_concept(g, "B")
-#' g <- add_connection(g, "cx1", "cx2")
+#' res1 <- add_concept(g, "A", return_id = TRUE)
+#' g <- res1$graph
+#' cx1 <- res1$cxl_id
 #'
-#' @importFrom DiagrammeR add_edge edge_data
+#' res2 <- add_concept(g, "B", return_id = TRUE)
+#' g <- res2$graph
+#' cx2 <- res2$cxl_id
+#'
+#' g <- add_connection(g, cx1, cx2)
+#'
+#' @importFrom DiagrammeR add_edge edge_data get_node_df
 add_connection <- function(graph, from_cxl_id, to_cxl_id, edge_id = NULL, return_id = FALSE) {
   if (is.null(edge_id)) edge_id <- generate_cxl_id()
 
   nodes <- DiagrammeR::get_node_df(graph)
-  from_id <- nodes$id[nodes$cxl_id == from_cxl_id]
-  to_id <- nodes$id[nodes$cxl_id == to_cxl_id]
+  from_row <- nodes[nodes$cxl_id == from_cxl_id, ]
+  to_row   <- nodes[nodes$cxl_id == to_cxl_id, ]
+
+  if (nrow(from_row) == 0 || nrow(to_row) == 0) {
+    stop("One or both CXL IDs not found in the graph.")
+  }
 
   graph <- add_edge(
     graph = graph,
-    from = from_id,
-    to = to_id,
-    edge_data = edge_data(
-      cxl_id = edge_id,
-      stringsAsFactors = FALSE
-    )
+    from = from_row$id,
+    to   = to_row$id,
+    edge_data = edge_data(cxl_id = edge_id)
   )
 
   if (return_id) {
