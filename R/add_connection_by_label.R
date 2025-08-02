@@ -12,6 +12,7 @@
 #' @export
 #'
 #' @examples
+#' library(DiagrammeR)
 #' g <- create_conceptmap()
 #' g <- add_concept(g, "A")
 #' g <- add_concept(g, "B")

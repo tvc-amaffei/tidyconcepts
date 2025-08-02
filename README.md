@@ -20,20 +20,29 @@ It helps support workflows where your concept maps evolve through both visual to
 devtools::install_github("tvc-amaffei/tidyconcepts")
 ```
 
-## API
+## 🔧 Key Functions
 
 | **Function** | **Description** |
-|------------------------------------|------------------------------------|
-| create_conceptmap() | Create a fresh DiagrammeR::graph object for concept maps |
-| add_concept() | Add nodes representing semantic labels |
-| add_proposition() | Add a full triple with two connections |
-| import_cxl() / export_cxl() | Read/write CmapTools .cxl files to/from DiagrammeR graphs |
-| as_concept_tibble() / from_concept_tibble() | Convert between tidy concept triple tables and graphs |
-| validate_map() | Check that your graph is structurally sound |
-| render_map() | Visualize the map using DiagrammeR layouts |
+|----|----|
+| `add_concept()` | Add a concept node to the graph |
+| `add_connection()` | Add a connection between two nodes by CXL ID |
+| `add_connection_by_label()` | Add a connection between nodes using their labels |
+| `add_linkphrase()` | Add a linking phrase node |
+| `add_proposition()` | Add a proposition (triple) to the graph |
+| `add_propositions_from_triples()` | Add multiple propositions from a tibble of triples |
+| `apply_cxl_styles()` | Apply appearance and styling attributes from CXL |
+| `create_conceptmap()` | Initialize a new concept map graph |
+| `export_cxl()` | Export a DiagrammeR graph to a `.cxl` file |
+| `generate_cxl_id()` | Generate a unique CXL ID |
+| `get_cxl_id_by_d_id()` | Retrieve the CXL ID given a DiagrammeR ID |
+| `get_cxl_id_by_label()` | Retrieve the CXL ID using the node label |
+| `get_d_id_by_cxl_id()` | Retrieve the DiagrammeR ID from a CXL ID |
+| `get_or_add_node_by_cxl_id()` | Retrieve or create a node in the graph by CXL ID |
+| `import_cxl()` | Import a `.cxl` file as a DiagrammeR graph |
 
-## CXL Format
+## 🗂 CXL Format
 
-Here is a link to the cxl format documentation: [CXL Format](https://cmap.ihmc.us/xml/cxl.html)
-
-Here is a link to the CXL schema: [CXL Schema](https://cmap.ihmc.us/docs/cxl_schema.html)
+-   [CXL Format Documentation](https://cmap.ihmc.us/xml/cxl.html)
+-   [CXL Schema](https://cmap.ihmc.us/xml/cmap.xsd)
+-   [SimplePlant Example CXL file](https://cmap.ihmc.us/xml/PlantsSimple.cxl)
+-   [SimplePlant Example Rendering](https://cmap.ihmc.us/xml/img/PlantsSimple.jpg)

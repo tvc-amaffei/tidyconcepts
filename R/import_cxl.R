@@ -11,10 +11,13 @@
 #' @export
 #'
 #' @examples
+#' \dontrun{
+#' library(DiagrammeR)
 #' g <- import_cxl("inst/extdata/water_flows_downhill.cxl", apply_styles = FALSE)
 #' render_graph(g)
 #' g <- import_cxl("~/Downloads/water_flows_downhill-3.cxl", apply_styles = FALSE)
 #' render_graph(g)
+#' }
 #'
 #' @importFrom xml2 read_xml xml_ns xml_find_all xml_attr
 #' @importFrom DiagrammeR create_graph

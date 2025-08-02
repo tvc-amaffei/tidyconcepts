@@ -14,6 +14,7 @@
 #' @export
 #'
 #' @examples
+#' library(DiagrammeR)
 #' g <- create_conceptmap()
 #' g <- add_proposition(g, "Observer", "records", "Process")
 #' render_graph(g)

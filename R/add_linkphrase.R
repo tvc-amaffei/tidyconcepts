@@ -14,6 +14,7 @@
 #' @export
 #'
 #' @examples
+#' library(DiagrammeR)
 #' g <- create_conceptmap()
 #' result <- add_linkphrase(g, label = "flows into", return_id = TRUE)
 #' result$graph |> render_graph()

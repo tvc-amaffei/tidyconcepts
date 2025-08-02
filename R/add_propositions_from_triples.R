@@ -13,6 +13,7 @@
 #'
 #' @examples
 #' library(tibble)
+#' library(DiagrammeR)
 #' g <- create_conceptmap()
 #' triples <- tibble::tibble(
 #'   from = c("Observer", "Process"),

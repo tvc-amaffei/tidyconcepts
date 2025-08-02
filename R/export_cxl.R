@@ -10,6 +10,7 @@
 #' @export
 #'
 #' @examples
+#' \dontrun{
 #' # Create a simple concept map using helper functions
 #' g <- create_conceptmap()
 #' g <- add_proposition(g, "Water", "Flows", "Downhill")
@@ -23,8 +24,10 @@
 #'
 #' # View or inspect the CXL content
 #' cat(xml_string)
+#' }
 #'
-#' @importFrom xml2 xml_find_first xml_ns xml_children write_xml xml_remove read_xml xml_add_child xml_set_attr
+#' @importFrom xml2 xml_find_first xml_ns xml_children write_xml xml_remove
+#' @importFrom xml2 xml_text<- read_xml xml_add_child xml_set_attr
 #' @importFrom dplyr filter pull
 #' @importFrom DiagrammeR get_node_df get_edge_df
 #' @importFrom purrr walk2

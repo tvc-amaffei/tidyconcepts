@@ -22,8 +22,8 @@
 #' cx2 <- res2$cxl_id
 #'
 #' g <- add_connection(g, cx1, cx2)
-#'
-#' @importFrom DiagrammeR add_edge edge_data get_node_df
+#' @importFrom DiagrammeR add_edge get_node_df get_edge_df
+#' @importFrom DiagrammeR select_edges_by_edge_id set_edge_attrs_ws clear_selection
 add_connection <- function(graph, from_cxl_id, to_cxl_id, edge_id = NULL, return_id = FALSE) {
   if (is.null(edge_id)) edge_id <- generate_cxl_id()
 
@@ -35,12 +35,21 @@ add_connection <- function(graph, from_cxl_id, to_cxl_id, edge_id = NULL, return
     stop("One or both CXL IDs not found in the graph.")
   }
 
-  graph <- add_edge(
+  # Add the edge
+  graph <- DiagrammeR::add_edge(
     graph = graph,
     from = from_row$id,
-    to   = to_row$id,
-    edge_data = edge_data(cxl_id = edge_id)
+    to   = to_row$id
   )
+
+  # Get the new edge ID (last edge added)
+  edge_df <- DiagrammeR::get_edge_df(graph)
+  new_edge_id <- max(edge_df$id)
+
+  # Set cxl_id on the newly added edge
+  graph <- DiagrammeR::select_edges_by_edge_id(graph, edges = new_edge_id)
+  graph <- DiagrammeR::set_edge_attrs_ws(graph, edge_attr = "cxl_id", value = edge_id)
+  graph <- DiagrammeR::clear_selection(graph)
 
   if (return_id) {
     return(list(graph = graph, cxl_id = edge_id))
